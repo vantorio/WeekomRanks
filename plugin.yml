@@ -1,0 +1,13 @@
+name: WeekomRanks
+main: weekom\WeekomRankLoader
+author: Vantorio
+version: 1.0.0
+api: 5.0.0
+
+permissions:
+  weekom.rank.admin:
+    default: op
+    description: Access to /rank command
+  weekom.rank.color:
+    default: true
+    description: Allows using /color command

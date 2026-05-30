@@ -1,0 +1,5 @@
+database:
+  type: sqlite
+  sqlite:
+    path: data.db
+  worker-limit: 1
