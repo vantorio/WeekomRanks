@@ -127,7 +127,5 @@ final class WeekomRankLoader extends PluginBase
         ModuleManager::getInstance()->addModule(KnownModuleNames::PERK_MODULE, new PerkModule());
         ModuleManager::getInstance()->addModule(KnownModuleNames::PERMISSION_MODULE, new PermissionModule());
         ModuleManager::getInstance()->addModule(KnownModuleNames::VIP_MODULE, new VipModule());
-
-        $this->getServer()->getCommandMap()->register("weekom", new ColorCommand());
     }
 }
