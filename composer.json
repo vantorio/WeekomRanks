@@ -1,0 +1,15 @@
+{
+  "require": {
+    "ext-yaml": "*",
+    "ext-sqlite3": "*",
+    "sof3/libasynql": "dev-master",
+    "sof3/await-generator": "3.6.1",
+    "ext-ctype": "*"
+  },
+  "require-dev": {
+    "pocketmine/pocketmine-mp": "*"
+  },
+  "scripts": {
+    "build-plugin": "@php -dphar.readonly=0 build-plugin.php"
+  }
+}
