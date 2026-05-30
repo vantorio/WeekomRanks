@@ -38,9 +38,9 @@ final class ColorForm implements Form
             return;
         }
 
-        $index = (int) $data;
+        $index = (int)$data;
         $codes = array_keys(ColorUtils::getAll());
-        $code = $codes[$index] ?? null;
+        $code = isset($codes[$index]) ? (string)$codes[$index] : null;
 
         if ($code === null) {
             return;
