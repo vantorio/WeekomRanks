@@ -29,8 +29,8 @@ final class CreateRankForm implements Form
                 ["type" => "input", "text" => "Internal Name (no spaces)", "default" => "", "placeholder" => "e.g. moderator"],
                 ["type" => "input", "text" => "Display Name", "default" => "", "placeholder" => "e.g. Moderator"],
                 ["type" => "input", "text" => "Color (code)", "default" => "7", "placeholder" => "0-9, a-f"],
-                ["type" => "input", "text" => "Nametag Format", "default" => "&8[&{color}{display_name}&8] &r&{lc}{name}", "placeholder" => "Use {name}, {color}, {lc}, {display_name}"],
-                ["type" => "input", "text" => "Chat Format", "default" => "&8[&{color}{display_name}&8] &r&{lc}{player} &r&8» &r{msg}", "placeholder" => "Use {player}, {msg}, {color}, {lc}"],
+                ["type" => "input", "text" => "Nametag Format", "default" => "&8[{color}{display_name}&8] &r{lc}{name}", "placeholder" => "Use {name}, {color}, {lc}, {display_name}"],
+                ["type" => "input", "text" => "Chat Format", "default" => "&8[{color}{display_name}&8] &r{lc}{player} &r&8» &r{msg}", "placeholder" => "Use {player}, {msg}, {color}, {lc}"],
                 ["type" => "input", "text" => "Permissions (comma-separated)", "default" => "", "placeholder" => "perm.node.1, perm.node.2"],
                 ["type" => "input", "text" => "Perks (comma-separated)", "default" => "", "placeholder" => "color_change"],
             ]
