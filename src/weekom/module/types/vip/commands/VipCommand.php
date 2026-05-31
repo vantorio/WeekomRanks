@@ -20,7 +20,7 @@ final class VipCommand extends Command
     public function __construct()
     {
         parent::__construct("vip", "Open the VIP menu", "/vip");
-        $this->setPermission("weekom.rank.color");
+        $this->setPermission("weekom.permission.vip");
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args): void

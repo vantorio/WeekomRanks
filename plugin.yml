@@ -5,9 +5,9 @@ version: 1.0.0
 api: 5.0.0
 
 permissions:
-  weekom.rank.admin:
+  weekom.permission.rank:
     default: op
     description: Access to /rank command
-  weekom.rank.color:
-    default: true
-    description: Allows using /color command
+  weekom.permission.vip:
+    default: op
+    description: Access to /vip command

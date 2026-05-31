@@ -1,5 +1,11 @@
 database:
   type: sqlite
   sqlite:
-    path: data.db
+    file: data.sqlite
+  mysql:
+    host: 127.0.0.1
+    username: root
+    password: ""
+    schema: weekom_ranks
+    port: 3306
   worker-limit: 1

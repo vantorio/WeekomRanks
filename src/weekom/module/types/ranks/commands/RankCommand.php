@@ -15,7 +15,7 @@ final class RankCommand extends Command
     public function __construct()
     {
         parent::__construct("rank", "Open the rank management menu", "/rank");
-        $this->setPermission("weekom.rank.admin");
+        $this->setPermission("weekom.permission.rank");
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args): void

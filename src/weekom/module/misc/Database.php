@@ -21,7 +21,8 @@ final class Database
         $config = $plugin->getConfig();
 
         self::$connector = libasynql::create($plugin, $config->get("database"), [
-            "sqlite" => "database/schema.sqlite.sql"
+            "sqlite" => "database/schema.sqlite.sql",
+            "mysql" => "database/schema.mysql.sql"
         ]);
 
         self::$connector->executeGeneric("table.player_ranks");
@@ -29,7 +30,9 @@ final class Database
         self::$connector->executeGeneric("table.player_temp_ranks");
         self::$connector->waitAll();
 
-        self::$connector->loadQueryFile($plugin->getResource("database/queries.sql"));
+        $driver = $config->get("database")["type"] ?? "sqlite";
+        $queriesFile = $driver === "mysql" ? "database/queries.mysql.sql" : "database/queries.sql";
+        self::$connector->loadQueryFile($plugin->getResource($queriesFile));
     }
 
     public static function get(): DataConnector
