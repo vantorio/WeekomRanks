@@ -21,3 +21,15 @@ CREATE TABLE IF NOT EXISTS player_temp_ranks (
     expires_at INTEGER NOT NULL
 );
 -- #}
+
+-- #{ table.ranks
+CREATE TABLE IF NOT EXISTS ranks (
+    name TEXT PRIMARY KEY,
+    display_name TEXT NOT NULL,
+    color TEXT NOT NULL DEFAULT 'f',
+    nametag_format TEXT NOT NULL DEFAULT '{color}{display_name} {name}',
+    chat_format TEXT NOT NULL DEFAULT '<{color}{display_name}&r> {msg}',
+    permissions TEXT NOT NULL DEFAULT '[]',
+    perks TEXT NOT NULL DEFAULT '[]'
+);
+-- #}

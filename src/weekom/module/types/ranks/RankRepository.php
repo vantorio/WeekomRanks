@@ -5,44 +5,99 @@ declare(strict_types=1);
 namespace weekom\module\types\ranks;
 
 use pocketmine\utils\Config;
+use weekom\module\misc\Database;
 use weekom\WeekomRankLoader;
 use function array_keys;
 use function array_values;
+use function file_exists;
+use function json_decode;
+use function json_encode;
 use function strtolower;
+use const JSON_THROW_ON_ERROR;
 
 final class RankRepository
 {
-    private Config $config;
-
     /** @var array<string, Rank> */
     private array $ranks = [];
 
+    /**
+     * @throws \JsonException
+     */
     public function __construct()
     {
-        $this->config = new Config(WeekomRankLoader::getInstance()->getDataFolder() . "ranks.yml", Config::YAML);
-        $this->loadRanks();
-    }
+        $this->loadFromDb();
 
-    private function loadRanks(): void
-    {
-        $ranksData = $this->config->get("ranks", []);
-        foreach ($ranksData as $name => $data) {
-            $this->ranks[$name] = $this->buildRank($name, $data);
+        if (empty($this->ranks)) {
+            $this->migrateFromYaml();
         }
     }
 
-    /** @param array<string, mixed> $data */
-    private function buildRank(string $name, array $data): Rank
+    /**
+     * @throws \JsonException
+     */
+    private function loadFromDb(): void
     {
-        return new Rank(
-            $name,
-            $data["display"] ?? $name,
-            $data["nametag"] ?? "&7{name}",
-            $data["chat"] ?? "&7{player} &8» &f{msg}",
-            $data["color"] ?? "7",
-            $data["permissions"] ?? [],
-            $data["perks"] ?? []
-        );
+        $rows = [];
+        Database::get()->executeSelect("rank.load_all", [], function (array $result) use (&$rows): void {
+            $rows = $result;
+        });
+        Database::waitAll();
+
+        foreach ($rows as $row) {
+            $name = $row["name"];
+            $this->ranks[$name] = new Rank(
+                $name,
+                $row["display_name"],
+                $row["nametag_format"],
+                $row["chat_format"],
+                $row["color"],
+                json_decode($row["permissions"], true, 512, JSON_THROW_ON_ERROR),
+                json_decode($row["perks"], true, 512, JSON_THROW_ON_ERROR)
+            );
+        }
+    }
+
+    /**
+     * @throws \JsonException
+     */
+    private function migrateFromYaml(): void
+    {
+        $path = WeekomRankLoader::getInstance()->getDataFolder() . "ranks.yml";
+        if (!file_exists($path)) {
+            $this->createDefaultRank();
+            return;
+        }
+
+        $config = new Config($path, Config::YAML);
+        $ranksData = $config->get("ranks", []);
+        if (empty($ranksData)) {
+            $this->createDefaultRank();
+            return;
+        }
+
+        foreach ($ranksData as $name => $data) {
+            $rank = new Rank(
+                $name,
+                $data["display"] ?? $name,
+                $data["nametag"] ?? "&7{name}",
+                $data["chat"] ?? "&7{player} &8» &f{msg}",
+                $data["color"] ?? "7",
+                $data["permissions"] ?? [],
+                $data["perks"] ?? []
+            );
+            $this->ranks[$name] = $rank;
+            $this->saveRankToDb($rank);
+        }
+    }
+
+    /**
+     * @throws \JsonException
+     */
+    private function createDefaultRank(): void
+    {
+        $rank = new Rank("default", "Default", "&7{name}", "&7{player} &8» &f{msg}", "7", [], []);
+        $this->ranks["default"] = $rank;
+        $this->saveRankToDb($rank);
     }
 
     public function getRank(string $name): ?Rank
@@ -72,22 +127,14 @@ final class RankRepository
         return array_keys($this->ranks);
     }
 
+    /**
+     * @throws \JsonException
+     */
     public function saveRank(Rank $rank): void
     {
         $name = strtolower($rank->getName());
         $this->ranks[$name] = $rank;
-
-        $all = $this->config->get("ranks", []);
-        $all[$name] = [
-            "display" => $rank->getDisplayName(),
-            "color" => $rank->getColor(),
-            "nametag" => $rank->getNametagFormat(),
-            "chat" => $rank->getChatFormat(),
-            "permissions" => $rank->getPermissions(),
-            "perks" => $rank->getPerks()
-        ];
-        $this->config->set("ranks", $all);
-        $this->config->save();
+        $this->saveRankToDb($rank);
     }
 
     public function deleteRank(string $name): bool
@@ -99,10 +146,23 @@ final class RankRepository
 
         unset($this->ranks[$name]);
 
-        $all = $this->config->get("ranks", []);
-        unset($all[$name]);
-        $this->config->set("ranks", $all);
-        $this->config->save();
+        Database::get()->executeChange("rank.delete", ["name" => $name]);
         return true;
+    }
+
+    /**
+     * @throws \JsonException
+     */
+    private function saveRankToDb(Rank $rank): void
+    {
+        Database::get()->executeChange("rank.save", [
+            "name" => strtolower($rank->getName()),
+            "display_name" => $rank->getDisplayName(),
+            "color" => $rank->getColor(),
+            "nametag_format" => $rank->getNametagFormat(),
+            "chat_format" => $rank->getChatFormat(),
+            "permissions" => json_encode($rank->getPermissions(), JSON_THROW_ON_ERROR),
+            "perks" => json_encode($rank->getPerks(), JSON_THROW_ON_ERROR)
+        ]);
     }
 }

@@ -28,6 +28,7 @@ final class Database
         self::$connector->executeGeneric("table.player_ranks");
         self::$connector->executeGeneric("table.player_colors");
         self::$connector->executeGeneric("table.player_temp_ranks");
+        self::$connector->executeGeneric("table.ranks");
         self::$connector->waitAll();
 
         $driver = $config->get("database")["type"] ?? "sqlite";

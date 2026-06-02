@@ -46,3 +46,23 @@ SELECT player_name, rank_name, expires_at FROM player_temp_ranks;
 -- #{ player_rank.list_all
 SELECT player_name, rank_name FROM player_ranks;
 -- #}
+
+-- #{ rank.load_all
+SELECT * FROM ranks;
+-- #}
+
+-- #{ rank.save
+-- # :name string
+-- # :display_name string
+-- # :color string
+-- # :nametag_format string
+-- # :chat_format string
+-- # :permissions string
+-- # :perks string
+REPLACE INTO ranks (name, display_name, color, nametag_format, chat_format, permissions, perks) VALUES (:name, :display_name, :color, :nametag_format, :chat_format, :permissions, :perks);
+-- #}
+
+-- #{ rank.delete
+-- # :name string
+DELETE FROM ranks WHERE name = :name;
+-- #}

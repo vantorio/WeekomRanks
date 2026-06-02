@@ -11,7 +11,6 @@ use weekom\module\misc\KnownModuleNames;
 use weekom\module\ModuleManager;
 use weekom\module\types\perks\PerkModule;
 use weekom\module\types\permissions\PermissionModule;
-use weekom\module\types\permissions\commands\ColorCommand;
 use weekom\module\types\ranks\RankModule;
 use weekom\module\types\vip\VipModule;
 use function file_exists;
@@ -30,7 +29,8 @@ final class WeekomRankLoader extends PluginBase
         self::setInstance($this);
 
         $this->saveDefaultConfig();
-        $this->initDefaultFiles();
+        $this->saveDefaultRanksYaml();
+        $this->saveDefaultPerks();
         Database::init($this);
 
         ModuleManager::getInstance();
@@ -49,23 +49,16 @@ final class WeekomRankLoader extends PluginBase
         Database::close();
     }
 
-    private function initDefaultFiles(): void
+    private function saveDefaultRanksYaml(): void
     {
-        $dataFolder = $this->getDataFolder();
-        if (!is_dir($dataFolder)) {
-            mkdir($dataFolder, 0777, true);
+        $path = $this->getDataFolder() . "ranks.yml";
+        if (file_exists($path)) {
+            return;
+        }
+        if (!is_dir($this->getDataFolder())) {
+            mkdir($this->getDataFolder(), 0777, true);
         }
 
-        if (!file_exists($dataFolder . "ranks.yml")) {
-            $this->writeDefaultRanks();
-        }
-        if (!file_exists($dataFolder . "perks.yml")) {
-            $this->writeDefaultPerks();
-        }
-    }
-
-    private function writeDefaultRanks(): void
-    {
         $ranks = [
             "ranks" => [
                 "default" => [
@@ -105,11 +98,19 @@ final class WeekomRankLoader extends PluginBase
                 ]
             ]
         ];
-        file_put_contents($this->getDataFolder() . "ranks.yml", yaml_emit($ranks, YAML_UTF8_ENCODING));
+        file_put_contents($path, yaml_emit($ranks, YAML_UTF8_ENCODING));
     }
 
-    private function writeDefaultPerks(): void
+    private function saveDefaultPerks(): void
     {
+        $path = $this->getDataFolder() . "perks.yml";
+        if (file_exists($path)) {
+            return;
+        }
+        if (!is_dir($this->getDataFolder())) {
+            mkdir($this->getDataFolder(), 0777, true);
+        }
+
         $perks = [
             "perks" => [
                 "color_change" => [
@@ -118,7 +119,7 @@ final class WeekomRankLoader extends PluginBase
                 ]
             ]
         ];
-        file_put_contents($this->getDataFolder() . "perks.yml", yaml_emit($perks, YAML_UTF8_ENCODING));
+        file_put_contents($path, yaml_emit($perks, YAML_UTF8_ENCODING));
     }
 
     private function registerModules(): void
